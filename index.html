@@ -2174,10 +2174,11 @@ $('dMore').addEventListener('click', () => {
   S.practice = {guesses:[], done:false, clip:{code:k[0], clip:+k[1]}};
   audio.pause(); renderDaily(); window.scrollTo({top:0, behavior:'smooth'}); $('dPlay').focus();
 });
+const SITE = 'https://kamron54.github.io/earshot/';   // the link in shared results: change this once the domain is bought
 $('dShare').addEventListener('click', async () => {
   const g = S.daily, ans = L[SEVEN[schedule(S.day)[S.day].daily.code].name];
-  const t = 'Earshot #' + (S.day + 1) + ' · solved in ' + g.guesses.length + '\n' + g.guesses.map(n => EMO[level(L[n], ans)]).join('');
-  try { await navigator.clipboard.writeText(t); $('dShareMsg').textContent = 'Copied!'; } catch (e) { $('dShareMsg').textContent = t.replace('\n', ' '); }
+  const t = 'Earshot #' + (S.day + 1) + ' · solved in ' + g.guesses.length + '\n' + g.guesses.map(n => EMO[level(L[n], ans)]).join('') + '\n' + SITE;
+  try { await navigator.clipboard.writeText(t); $('dShareMsg').textContent = 'Copied!'; } catch (e) { $('dShareMsg').textContent = t.replace(/\n/g, ' '); }
 });
 
 // ---------- Quick 5 ----------
@@ -2226,8 +2227,8 @@ wireInput($('qGuess'), $('qSugg'), $('qErr'), $('qForm'), name => { const q = S.
 $('qNext').addEventListener('click', () => { const q = S.q5; if (q.idx < 4) { q.idx++; } else q.done = true; save(); renderQ5(); });
 $('qShare').addEventListener('click', async () => {
   const q = S.q5, R = qRounds(); const lvs = q.guesses.map((n, i) => level(L[n], L[SEVEN[R[i].code].name]));
-  const t = 'Earshot Quick 5 #' + (S.day + 1) + '\n' + lvs.map(l => Q5EMO[l]).join('') + ' ' + lvs.reduce((s, l) => s + pts(l), 0) + '/500';
-  try { await navigator.clipboard.writeText(t); $('qShareMsg').textContent = 'Copied!'; } catch (e) { $('qShareMsg').textContent = t.replace('\n', ' '); }
+  const t = 'Earshot Quick 5 #' + (S.day + 1) + '\n' + lvs.map(l => Q5EMO[l]).join('') + ' ' + lvs.reduce((s, l) => s + pts(l), 0) + '/500\n' + SITE;
+  try { await navigator.clipboard.writeText(t); $('qShareMsg').textContent = 'Copied!'; } catch (e) { $('qShareMsg').textContent = t.replace(/\n/g, ' '); }
 });
 
 // ---------- mode tabs ----------

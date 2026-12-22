@@ -2018,6 +2018,7 @@ const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--
 const POOL = {}, RESERVE = {};
 CODES.forEach(c => { const s = shuffle(CLIPS[c].map((x, i) => i), rng(hash('pool-' + c))); const k = Math.ceil(s.length * 0.75); POOL[c] = s.slice(0, k); RESERVE[c] = s.slice(k); });
 const TIERS = ['Easy','Easy','Medium','Hard','Hardest'];
+const DAILY_MIX = [['Easy', 5], ['Medium', 5], ['Hard', 6], ['Hardest', 4]];   // daily answers per 20 days, by tier
 const FALL = {Easy:['Medium','Hard'],Medium:['Easy','Hard'],Hard:['Hardest','Medium'],Hardest:['Hard','Medium']};
 const tierOf = c => L[SEVEN[c].name].tier;
 let SCHED = null;
@@ -2025,10 +2026,19 @@ const schedule = upto => {
   if (SCHED && SCHED.length > upto) return SCHED;
   const ptr = {}; CODES.forEach(c => ptr[c] = 0);
   const take = c => { const i = POOL[c][ptr[c] % POOL[c].length]; ptr[c]++; return {code:c, clip:i}; };
-  const out = []; let order = [], prev = null;
+  const out = []; let deck = [], prev = null;
+  const byTier = {}; CODES.forEach(c => (byTier[tierOf(c)] = byTier[tierOf(c)] || []).push(c));
+  const orders = {}, lastOf = {};
   for (let d = 0; d <= upto + 1; d++) {
-    if (!order.length) { order = shuffle(CODES, rng(hash('cycle-' + d))); if (order[0] === prev) order.push(order.shift()); }
-    const dc = order.shift(); prev = dc;
+    // the daily's tier comes from a shuffled deck of 20 days: 5 Easy, 5 Medium, 6 Hard, 4 Hardest
+    if (!deck.length) { const r = rng(hash('deck-' + d)); deck = DAILY_MIX.flatMap(([t, n]) => Array.from({length: n}, (_, i) => [(i + 0.2 + 0.6 * r()) / n, t])).sort((a, b) => a[0] - b[0]).map(x => x[1]); }   // each tier spread evenly through the 20 days
+    let t = deck.shift();
+    if (!byTier[t]) t = DAILY_MIX.map(x => x[0]).find(x => byTier[x]);
+    // languages within a tier take turns
+    if (!orders[t] || !orders[t].length) { orders[t] = shuffle(byTier[t], rng(hash('cycle-' + t + '-' + d))); if (orders[t].length > 1 && orders[t][0] === lastOf[t]) orders[t].push(orders[t].shift()); }
+    let dc = orders[t].shift();
+    if (dc === prev && orders[t].length) { orders[t].push(dc); dc = orders[t].shift(); }
+    prev = dc; lastOf[t] = dc;
     const daily = take(dc);
     const r = rng(hash('q5-' + d)), used = new Set(), q5 = [];
     for (const t of TIERS) {

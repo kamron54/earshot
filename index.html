@@ -2219,8 +2219,11 @@ const sb = (path, body, extra) => typeof fetch !== 'function' ? Promise.reject(n
 const deviceId = () => { try { let d = localStorage.getItem('polyglot-device'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('polyglot-device', d); } return d; } catch (e) { return null; } };
 const statsText = (mode, s, mine) => {
   if (!s || !s.players) return '';
+  if (mode === 'daily') {   // daily: how you compare and the average, once at least 5 people have finished
+    if (s.players < 5) return '';
+    return (s.beaten > 0 ? 'You did better than ' + s.beaten + '% of players · ' : '') + 'Average today: ' + s.avg + ' guesses';
+  }
   if (s.players < 5) return s.players === 1 ? "You're the first to finish today." : "You're one of the first " + s.players + ' players today.';
-  if (mode === 'daily') return (s.beaten != null ? 'Fewer guesses than ' + s.beaten + '% of players · ' : '') + s.players + ' players today, average ' + s.avg + ' guesses';
   return (s.beaten != null ? 'Better than ' + s.beaten + '% of players · ' : '') + s.players + ' players today, average ' + s.avg + '/500';
 };
 const showStats = (mode, mine, el) => sb('/rest/v1/rpc/day_stats', {p_day: S.day, p_mode: mode, p_value: mine}).then(r => r.ok ? r.json() : null).then(s => { el.textContent = statsText(mode, s, mine); }).catch(() => {});

@@ -174,7 +174,27 @@ input::placeholder{color:#8590A8}
   </div>
 </section>
 
-<p class="sub" style="text-align:center;margin-top:auto">Test version: answers come from 94 languages. Recordings from <a href="https://huggingface.co/datasets/google/fleurs" style="color:inherit">FLEURS</a> by Google (Conneau et al., 2022), used under <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>; clips trimmed and volume-adjusted. Language families and locations from <a href="https://glottolog.org" style="color:inherit">Glottolog</a> (Hammarström et al.), CC BY 4.0. Maps from Natural Earth (public domain).</p>
+<style>
+.credbtn{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;min-height:44px;padding:0 14px;cursor:pointer}
+.credbtn:focus-visible,#credClose:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:8px}
+#cred{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,460px);padding:20px 22px}
+#cred::backdrop{background:rgba(5,8,15,.72)}
+#cred h2{font:700 20px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px}
+#cred ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:15px;color:var(--soft)}
+#cred a{color:var(--ink)}
+#credClose{margin-top:18px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+<p class="sub" style="text-align:center;margin-top:auto"><button type="button" class="credbtn" id="credBtn">Credits</button></p>
+<dialog id="cred" aria-labelledby="credTitle">
+  <h2 id="credTitle">Credits</h2>
+  <ul>
+    <li><b>Recordings:</b> <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> by Google (Conneau et al., 2022, <a href="https://arxiv.org/abs/2205.12446">arXiv:2205.12446</a>), used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Clips were trimmed and volume-adjusted.</li>
+    <li><b>Language families and locations:</b> <a href="https://glottolog.org">Glottolog</a> (Hammarström, Forkel, Haspelmath &amp; Bank), used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li><b>Maps:</b> made from <a href="https://www.naturalearthdata.com">Natural Earth</a> data (public domain).</li>
+    <li><b>Speaker numbers:</b> mostly Ethnologue, rounded.</li>
+  </ul>
+  <button type="button" id="credClose">Close</button>
+</dialog>
 </div>
 <audio id="audio" preload="none"></audio>
 
@@ -2185,6 +2205,10 @@ $('dMore').addEventListener('click', () => {
   S.practice = {guesses:[], done:false, clip:{code:k[0], clip:+k[1]}};
   audio.pause(); renderDaily(); window.scrollTo({top:0, behavior:'smooth'}); $('dPlay').focus();
 });
+const cred = $('cred');
+$('credBtn').addEventListener('click', () => { if (cred.showModal) cred.showModal(); else cred.setAttribute('open', ''); });
+$('credClose').addEventListener('click', () => cred.close ? cred.close() : cred.removeAttribute('open'));
+cred.addEventListener('click', e => { if (e.target === cred) cred.close(); });   // tap outside to close
 const SITE = 'https://playpolyglot.com';   // the link in shared results: change this once the domain is bought
 $('dShare').addEventListener('click', async () => {
   const g = S.daily, ans = L[SEVEN[schedule(S.day)[S.day].daily.code].name];

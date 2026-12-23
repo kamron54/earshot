@@ -2,7 +2,7 @@
 
 A daily guess-the-language-by-ear game. Hear a short clip, type the language, and get family-tree feedback on each guess until you find it. There's also **Quick 5**: five clips that get harder, one guess each, with partial credit for close guesses.
 
-Play it at **https://kamron54.github.io/earshot/**
+Play it at **https://playpolyglot.com**
 
 This is a test version with 27 languages.
 

@@ -2184,7 +2184,7 @@ $('dMore').addEventListener('click', () => {
   S.practice = {guesses:[], done:false, clip:{code:k[0], clip:+k[1]}};
   audio.pause(); renderDaily(); window.scrollTo({top:0, behavior:'smooth'}); $('dPlay').focus();
 });
-const SITE = 'https://kamron54.github.io/earshot/';   // the link in shared results: change this once the domain is bought
+const SITE = 'https://playpolyglot.com';   // the link in shared results: change this once the domain is bought
 $('dShare').addEventListener('click', async () => {
   const g = S.daily, ans = L[SEVEN[schedule(S.day)[S.day].daily.code].name];
   const t = 'Earshot #' + (S.day + 1) + ' · solved in ' + g.guesses.length + '\n' + g.guesses.map(n => EMO[level(L[n], ans)]).join('') + '\n' + SITE;

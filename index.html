@@ -192,7 +192,7 @@ input::placeholder{color:#8590A8}
     <li><b>Language families and locations:</b> <a href="https://glottolog.org">Glottolog</a> (Hammarström, Forkel, Haspelmath &amp; Bank), used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
     <li><b>Maps:</b> made from <a href="https://www.naturalearthdata.com">Natural Earth</a> data (public domain).</li>
     <li><b>Speaker numbers:</b> mostly Ethnologue, rounded.</li>
-    <li><b>Stats:</b> when you finish a puzzle, the game sends your number of guesses or your Quick 5 score, with a random code made on this device, so it can show how everyone did. No names, emails or accounts.</li>
+    <li><b>Stats:</b> when you finish a puzzle, the game sends your number of guesses or your Quick 5 score, with a random code made on this device, so we can see how hard each puzzle is. No names, emails or accounts.</li>
   </ul>
   <button type="button" id="credClose">Close</button>
 </dialog>
@@ -2226,7 +2226,8 @@ const statsText = (mode, s, mine) => {
   if (s.players < 5) return s.players === 1 ? "You're the first to finish today." : "You're one of the first " + s.players + ' players today.';
   return (s.beaten != null ? 'Better than ' + s.beaten + '% of players · ' : '') + s.players + ' players today, average ' + s.avg + '/500';
 };
-const showStats = (mode, mine, el) => sb('/rest/v1/rpc/day_stats', {p_day: S.day, p_mode: mode, p_value: mine}).then(r => r.ok ? r.json() : null).then(s => { el.textContent = statsText(mode, s, mine); }).catch(() => {});
+const SHOW_STATS = false;   // results are still sent; set to true to show players how others did
+const showStats = (mode, mine, el) => !SHOW_STATS ? null : sb('/rest/v1/rpc/day_stats', {p_day: S.day, p_mode: mode, p_value: mine}).then(r => r.ok ? r.json() : null).then(s => { el.textContent = statsText(mode, s, mine); }).catch(() => {});
 const report = (mode, rec, mine, el) => {
   if (rec.sent) { showStats(mode, mine, el); return; }
   const device = deviceId(); if (!device) return;

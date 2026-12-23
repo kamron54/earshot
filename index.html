@@ -106,7 +106,7 @@ input::placeholder{color:#8590A8}
   </style>
   <div id="dReveal" class="card reveal hide" aria-live="polite">
     <div class="top">
-      <div><div class="sub" id="rSolved" style="color:var(--gr);font-weight:600"></div><h2 id="rName"></h2><div style="color:var(--soft)" id="rNative"></div></div>
+      <div><div class="sub" id="rSolved" style="color:var(--gr);font-weight:600"></div><div class="sub" id="rStats" aria-live="polite"></div><h2 id="rName"></h2><div style="color:var(--soft)" id="rNative"></div></div>
     </div>
     <div class="chips" id="rChips" aria-label="Language family"></div>
     <img id="rMap" alt="" style="width:100%;aspect-ratio:2/1;display:block">
@@ -166,7 +166,7 @@ input::placeholder{color:#8590A8}
     </div>
   </div>
   <div id="qFinal" class="hide" style="display:flex;flex-direction:column;gap:16px">
-    <div style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="sub">Today's Quick 5</span><p class="big num"><b id="qTotal">0</b><span> / 500</span></p><div class="qsq" id="qSq" role="img"></div><span class="sub" id="qSum"></span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="sub">Today's Quick 5</span><p class="big num"><b id="qTotal">0</b><span> / 500</span></p><div class="qsq" id="qSq" role="img"></div><span class="sub" id="qSum"></span><span class="sub" id="qStats" aria-live="polite" style="text-align:center"></span></div>
     <ol class="flist" id="qList"></ol>
     <button class="btn primary" id="qShare" type="button">Copy result to share</button>
     <p class="err" id="qShareMsg" aria-live="polite" style="text-align:center"></p>
@@ -192,6 +192,7 @@ input::placeholder{color:#8590A8}
     <li><b>Language families and locations:</b> <a href="https://glottolog.org">Glottolog</a> (Hammarström, Forkel, Haspelmath &amp; Bank), used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
     <li><b>Maps:</b> made from <a href="https://www.naturalearthdata.com">Natural Earth</a> data (public domain).</li>
     <li><b>Speaker numbers:</b> mostly Ethnologue, rounded.</li>
+    <li><b>Stats:</b> when you finish a puzzle, the game sends your number of guesses or your Quick 5 score, with a random code made on this device, so it can show how everyone did. No names, emails or accounts.</li>
   </ul>
   <button type="button" id="credClose">Close</button>
 </dialog>
@@ -2180,6 +2181,8 @@ const renderDaily = () => {
     $('rTrans').textContent = CLIPS[clip.code][clip.clip][2] || '';
     $('rSq').innerHTML = scored.map(x => '<i style="background:' + LCOL[x.lv] + '"></i>').join('');
     $('dShare').classList.toggle('hide', !!S.practice);
+    $('rStats').textContent = '';
+    if (!S.practice) report('daily', {sent: g.sent, target: g, code: clip.code, clip: clip.clip}, g.guesses.length, $('rStats'));
     $('dMore').textContent = S.practice ? 'Next practice round' : 'Keep playing: practice round';
   }
   $('dLegend').innerHTML = [['var(--bl)','Different family (distance)'],['var(--ye)','Same family'],['var(--or)','Same branch'],['var(--rd)','Same sub-branch']].map(x => '<span><b style="background:' + x[0] + '"></b>' + x[1] + '</span>').join('');
@@ -2209,7 +2212,29 @@ const cred = $('cred');
 $('credBtn').addEventListener('click', () => { if (cred.showModal) cred.showModal(); else cred.setAttribute('open', ''); });
 $('credClose').addEventListener('click', () => cred.close ? cred.close() : cred.removeAttribute('open'));
 cred.addEventListener('click', e => { if (e.target === cred) cred.close(); });   // tap outside to close
-const SITE = 'https://playpolyglot.com';   // the link in shared results: change this once the domain is bought
+const SITE = 'https://playpolyglot.com';
+// ---------- anonymous results (Supabase): the game can add a result and read totals, nothing else ----------
+const SB_URL = 'https://kscdvfbqszizsrxjopzx.supabase.co', SB_KEY = 'sb_publishable_5PDNTieYiM1AMxt9clUquQ_bb1jnUot';
+const sb = (path, body, extra) => typeof fetch !== 'function' ? Promise.reject(new Error('offline')) : fetch(SB_URL + path, {method: 'POST', headers: Object.assign({'apikey': SB_KEY, 'Content-Type': 'application/json'}, extra || {}), body: JSON.stringify(body)});
+const deviceId = () => { try { let d = localStorage.getItem('polyglot-device'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('polyglot-device', d); } return d; } catch (e) { return null; } };
+const statsText = (mode, s, mine) => {
+  if (!s || !s.players) return '';
+  if (s.players < 5) return s.players === 1 ? "You're the first to finish today." : "You're one of the first " + s.players + ' players today.';
+  if (mode === 'daily') return (s.beaten != null ? 'Fewer guesses than ' + s.beaten + '% of players · ' : '') + s.players + ' players today, average ' + s.avg + ' guesses';
+  return (s.beaten != null ? 'Better than ' + s.beaten + '% of players · ' : '') + s.players + ' players today, average ' + s.avg + '/500';
+};
+const showStats = (mode, mine, el) => sb('/rest/v1/rpc/day_stats', {p_day: S.day, p_mode: mode, p_value: mine}).then(r => r.ok ? r.json() : null).then(s => { el.textContent = statsText(mode, s, mine); }).catch(() => {});
+const report = (mode, rec, mine, el) => {
+  if (rec.sent) { showStats(mode, mine, el); return; }
+  const device = deviceId(); if (!device) return;
+  const row = mode === 'daily'
+    ? {day: S.day, mode, device, lang: rec.code, clip: rec.clip, guesses: mine}
+    : {day: S.day, mode, device, score: mine, rounds: rec.rounds};
+  sb('/rest/v1/results', row, {'Prefer': 'return=minimal'}).then(r => {
+    if (r.ok || r.status === 409) { rec.target.sent = true; save(); }   // 409: this device already sent today's result
+    showStats(mode, mine, el);
+  }).catch(() => {});
+};   // the link in shared results: change this once the domain is bought
 $('dShare').addEventListener('click', async () => {
   const g = S.daily, ans = L[SEVEN[schedule(S.day)[S.day].daily.code].name];
   const t = 'Polyglot #' + (S.day + 1) + ' · solved in ' + g.guesses.length + '\n' + g.guesses.map(n => EMO[level(L[n], ans)]).join('') + '\n' + SITE;
@@ -2236,6 +2261,7 @@ const renderQ5 = () => {
     $('qSq').innerHTML = lvs.map(lv => '<i style="background:' + Q5COL[lv] + '"></i>').join('');
     $('qSq').setAttribute('aria-label', lvs.map(lv => lv === 4 ? 'correct' : lv >= 2 ? 'same branch' : lv === 1 ? 'same family' : 'miss').join(', '));
     $('qSum').textContent = lvs.filter(l => l === 4).length + ' correct · ' + lvs.filter(l => l > 0 && l < 4).length + ' close · ' + lvs.filter(l => l === 0).length + ' missed';
+    report('q5', {sent: q.sent, target: q, rounds: R.map((r, i) => ({l: r.code, c: r.clip, v: lvs[i]}))}, total, $('qStats'));
     $('qList').innerHTML = R.map((r, i) => { const lv = lvs[i]; return '<li><span class="dot" style="background:' + Q5COL[lv] + '"></span><div><div style="font-weight:600">' + esc(SEVEN[r.code].name) + ' <span class="sub">' + r.tier + '</span></div><div class="sub">You said ' + esc(q.guesses[i]) + '</div></div><span class="pt" style="color:' + Q5COL[lv] + '">' + (pts(lv) ? '+' + pts(lv) : '0') + '</span></li>'; }).join('');
     return;
   }

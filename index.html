@@ -56,6 +56,7 @@ input::placeholder{color:#8590A8}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .sugg button{min-height:40px;border:1px solid var(--line);background:#121B2E;color:var(--soft);border-radius:999px;padding:0 14px;font-size:14px}
 .sugg button:hover{border-color:var(--or);color:var(--ink)}
+.sugg .sh{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:4px}
 .err{color:#FFB27F;font-size:14px;margin:0;min-height:0}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--card2);color:var(--soft);align-self:flex-start}
 </style>
@@ -2102,6 +2103,582 @@ const fbText = (g, a, lv) => {
 };
 
 // ---------- typing a guess ----------
+// typing a country suggests the game's languages spoken there (biggest first); data: data/countries.json
+const COUNTRIES = {
+"Afghanistan": [
+"Persian (Farsi)",
+"Pashto"
+],
+"Algeria": [
+"Arabic",
+"French"
+],
+"Andorra": [
+"Catalan"
+],
+"Angola": [
+"Portuguese"
+],
+"Argentina": [
+"Spanish"
+],
+"Armenia": [
+"Armenian"
+],
+"Aruba": [
+"Dutch"
+],
+"Austria": [
+"German"
+],
+"Azerbaijan": [
+"Azerbaijani"
+],
+"Bahrain": [
+"Arabic"
+],
+"Bangladesh": [
+"Bengali"
+],
+"Belarus": [
+"Russian",
+"Belarusian"
+],
+"Belgium": [
+"French",
+"German",
+"Dutch"
+],
+"Benin": [
+"French",
+"Yoruba"
+],
+"Bolivia": [
+"Spanish"
+],
+"Bosnia and Herzegovina": [
+"Serbian",
+"Croatian",
+"Bosnian"
+],
+"Brazil": [
+"Portuguese"
+],
+"Brunei": [
+"Malay"
+],
+"Bulgaria": [
+"Bulgarian"
+],
+"Burkina Faso": [
+"French",
+"Fula"
+],
+"Burundi": [
+"French"
+],
+"Cabo Verde": [
+"Portuguese"
+],
+"Cambodia": [
+"Khmer"
+],
+"Cameroon": [
+"French",
+"Fula"
+],
+"Canada": [
+"French"
+],
+"Central African Republic": [
+"French"
+],
+"Chad": [
+"Arabic",
+"French",
+"Fula"
+],
+"Chile": [
+"Spanish"
+],
+"China": [
+"Mandarin Chinese",
+"Cantonese"
+],
+"Colombia": [
+"Spanish"
+],
+"Comoros": [
+"Arabic",
+"French"
+],
+"Costa Rica": [
+"Spanish"
+],
+"Croatia": [
+"Croatian"
+],
+"Cuba": [
+"Spanish"
+],
+"Curaçao": [
+"Dutch"
+],
+"Cyprus": [
+"Turkish",
+"Greek"
+],
+"Czechia": [
+"Czech"
+],
+"Côte d'Ivoire": [
+"French"
+],
+"Democratic Republic of the Congo": [
+"French",
+"Swahili"
+],
+"Denmark": [
+"Danish"
+],
+"Djibouti": [
+"Arabic",
+"French"
+],
+"Dominican Republic": [
+"Spanish"
+],
+"Ecuador": [
+"Spanish"
+],
+"Egypt": [
+"Arabic"
+],
+"El Salvador": [
+"Spanish"
+],
+"Equatorial Guinea": [
+"Spanish",
+"French",
+"Portuguese"
+],
+"Estonia": [
+"Russian",
+"Estonian"
+],
+"Ethiopia": [
+"Amharic",
+"Oromo"
+],
+"Finland": [
+"Swedish",
+"Finnish"
+],
+"France": [
+"French"
+],
+"Gabon": [
+"French"
+],
+"Georgia": [
+"Georgian"
+],
+"Germany": [
+"German",
+"Turkish"
+],
+"Greece": [
+"Greek"
+],
+"Guatemala": [
+"Spanish"
+],
+"Guinea": [
+"French",
+"Fula"
+],
+"Guinea-Bissau": [
+"Portuguese",
+"Fula"
+],
+"Haiti": [
+"French"
+],
+"Honduras": [
+"Spanish"
+],
+"Hong Kong": [
+"Cantonese"
+],
+"Hungary": [
+"Hungarian"
+],
+"Iceland": [
+"Icelandic"
+],
+"India": [
+"Hindi",
+"Bengali",
+"Urdu",
+"Punjabi",
+"Marathi",
+"Telugu",
+"Tamil",
+"Gujarati",
+"Kannada",
+"Malayalam",
+"Odia",
+"Nepali",
+"Assamese"
+],
+"Indonesia": [
+"Indonesian",
+"Javanese"
+],
+"Iran": [
+"Persian (Farsi)",
+"Kurdish (Sorani)"
+],
+"Iraq": [
+"Arabic",
+"Kurdish (Sorani)"
+],
+"Ireland": [
+"Irish"
+],
+"Israel": [
+"Arabic",
+"Hebrew"
+],
+"Italy": [
+"Italian"
+],
+"Japan": [
+"Japanese"
+],
+"Jordan": [
+"Arabic"
+],
+"Kazakhstan": [
+"Russian",
+"Kazakh"
+],
+"Kenya": [
+"Swahili"
+],
+"Kuwait": [
+"Arabic"
+],
+"Kyrgyzstan": [
+"Russian",
+"Kyrgyz"
+],
+"Laos": [
+"Lao"
+],
+"Latvia": [
+"Russian",
+"Latvian"
+],
+"Lebanon": [
+"Arabic"
+],
+"Libya": [
+"Arabic"
+],
+"Liechtenstein": [
+"German"
+],
+"Lithuania": [
+"Lithuanian"
+],
+"Luxembourg": [
+"French",
+"German",
+"Luxembourgish"
+],
+"Macau": [
+"Cantonese"
+],
+"Madagascar": [
+"French"
+],
+"Malawi": [
+"Chichewa"
+],
+"Malaysia": [
+"Mandarin Chinese",
+"Tamil",
+"Malay"
+],
+"Mali": [
+"French",
+"Fula"
+],
+"Malta": [
+"Maltese"
+],
+"Mauritania": [
+"Arabic",
+"Fula"
+],
+"Mexico": [
+"Spanish"
+],
+"Moldova": [
+"Romanian"
+],
+"Mongolia": [
+"Mongolian"
+],
+"Montenegro": [
+"Serbian"
+],
+"Morocco": [
+"Arabic",
+"French"
+],
+"Mozambique": [
+"Portuguese"
+],
+"Myanmar": [
+"Burmese"
+],
+"Namibia": [
+"Afrikaans"
+],
+"Nepal": [
+"Nepali"
+],
+"Netherlands": [
+"Dutch"
+],
+"New Zealand": [
+"Maori"
+],
+"Nicaragua": [
+"Spanish"
+],
+"Niger": [
+"French",
+"Hausa",
+"Fula"
+],
+"Nigeria": [
+"Hausa",
+"Yoruba",
+"Fula",
+"Igbo"
+],
+"North Korea": [
+"Korean"
+],
+"North Macedonia": [
+"Macedonian"
+],
+"Norway": [
+"Norwegian"
+],
+"Oman": [
+"Arabic"
+],
+"Pakistan": [
+"Urdu",
+"Punjabi",
+"Pashto",
+"Sindhi"
+],
+"Palestine": [
+"Arabic"
+],
+"Panama": [
+"Spanish"
+],
+"Paraguay": [
+"Spanish"
+],
+"Peru": [
+"Spanish"
+],
+"Philippines": [
+"Filipino (Tagalog)",
+"Cebuano"
+],
+"Poland": [
+"Polish"
+],
+"Portugal": [
+"Portuguese"
+],
+"Puerto Rico": [
+"Spanish"
+],
+"Qatar": [
+"Arabic"
+],
+"Republic of the Congo": [
+"French"
+],
+"Romania": [
+"Romanian"
+],
+"Russia": [
+"Russian"
+],
+"Rwanda": [
+"French",
+"Swahili"
+],
+"San Marino": [
+"Italian"
+],
+"Saudi Arabia": [
+"Arabic"
+],
+"Senegal": [
+"French",
+"Fula",
+"Wolof"
+],
+"Serbia": [
+"Serbian"
+],
+"Sierra Leone": [
+"Fula"
+],
+"Singapore": [
+"Mandarin Chinese",
+"Tamil",
+"Malay"
+],
+"Slovakia": [
+"Slovak"
+],
+"Slovenia": [
+"Slovenian"
+],
+"Somalia": [
+"Arabic",
+"Somali"
+],
+"South Africa": [
+"Zulu",
+"Xhosa",
+"Afrikaans",
+"Northern Sotho"
+],
+"South Korea": [
+"Korean"
+],
+"Spain": [
+"Spanish",
+"Catalan",
+"Galician"
+],
+"Sri Lanka": [
+"Tamil"
+],
+"Sudan": [
+"Arabic"
+],
+"Suriname": [
+"Dutch"
+],
+"Sweden": [
+"Swedish"
+],
+"Switzerland": [
+"French",
+"German",
+"Italian"
+],
+"Syria": [
+"Arabic"
+],
+"São Tomé": [
+"Portuguese"
+],
+"Taiwan": [
+"Mandarin Chinese"
+],
+"Tajikistan": [
+"Tajik"
+],
+"Tanzania": [
+"Swahili"
+],
+"Thailand": [
+"Thai"
+],
+"The Gambia": [
+"Fula",
+"Wolof"
+],
+"Timor-Leste": [
+"Portuguese"
+],
+"Togo": [
+"French"
+],
+"Tunisia": [
+"Arabic",
+"French"
+],
+"Turkey": [
+"Turkish"
+],
+"Uganda": [
+"Swahili",
+"Luganda"
+],
+"Ukraine": [
+"Ukrainian"
+],
+"United Arab Emirates": [
+"Arabic"
+],
+"United Kingdom": [
+"Welsh"
+],
+"United States": [
+"Spanish"
+],
+"Uruguay": [
+"Spanish"
+],
+"Uzbekistan": [
+"Uzbek"
+],
+"Vanuatu": [
+"French"
+],
+"Vatican City": [
+"Italian"
+],
+"Venezuela": [
+"Spanish"
+],
+"Vietnam": [
+"Vietnamese"
+],
+"Western Sahara": [
+"Arabic"
+],
+"Yemen": [
+"Arabic"
+],
+"Zimbabwe": [
+"Shona"
+]
+}, COUNTRY_ALIAS = {"usa": "United States", "us": "United States", "america": "United States", "united states of america": "United States", "uk": "United Kingdom", "britain": "United Kingdom", "great britain": "United Kingdom", "wales": "United Kingdom", "korea": "South Korea", "dprk": "North Korea", "czech republic": "Czechia", "holland": "Netherlands", "burma": "Myanmar", "persia": "Iran", "ivory coast": "Côte d'Ivoire", "drc": "Democratic Republic of the Congo", "congo": "Democratic Republic of the Congo", "dr congo": "Democratic Republic of the Congo", "uae": "United Arab Emirates", "emirates": "United Arab Emirates", "gambia": "The Gambia", "macao": "Macau", "east timor": "Timor-Leste", "cabo verde": "Cabo Verde", "cape verde": "Cabo Verde", "sao tome": "São Tomé", "catalonia": "Spain", "galicia": "Spain", "basque country": "Spain", "hong kong": "Hong Kong", "bosnia": "Bosnia and Herzegovina", "herzegovina": "Bosnia and Herzegovina", "macedonia": "North Macedonia", "vatican": "Vatican City", "kyrgyz republic": "Kyrgyzstan", "turkiye": "Turkey", "türkiye": "Turkey"};
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const COUNTRY_KEYS = [...Object.keys(COUNTRIES).map(n => [fold(n), n]), ...Object.entries(COUNTRY_ALIAS).map(([a, n]) => [fold(a), n])];
+const countryMatches = t => {
+  t = fold(t); if (t.length < 3) return [];
+  const exact = COUNTRY_KEYS.filter(([k]) => k === t).map(x => x[1]);
+  const pre = COUNTRY_KEYS.filter(([k]) => k.startsWith(t) || k.split(/[ -]/).some(w => w.startsWith(t))).map(x => x[1]);
+  return [...new Set([...exact, ...pre])].slice(0, 3);
+};
 const matches = t => {
   if (!t) return [];
   const a = NAMES.filter(n => n.toLowerCase().startsWith(t));
@@ -2111,7 +2688,14 @@ const matches = t => {
 };
 const resolve = txt => { const t = txt.trim().toLowerCase(); if (!t) return null; if (ALIAS[t]) return ALIAS[t]; const e = NAMES.find(n => n.toLowerCase() === t); if (e) return e; const m = matches(t); return m.length === 1 ? m[0] : null; };
 const wireInput = (inp, sugg, err, form, onPick) => {
-  inp.addEventListener('input', () => { sugg.innerHTML = matches(inp.value.trim().toLowerCase()).map(n => '<li><button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button></li>').join(''); err.textContent = ''; });
+  const chip = n => '<li><button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button></li>';
+  inp.addEventListener('input', () => {
+    const t = inp.value.trim(), groups = [];
+    countryMatches(t).forEach(c => { const key = COUNTRIES[c].join('|'), g = groups.find(x => x.key === key); if (g) g.names.push(c); else groups.push({key, names: [c], langs: COUNTRIES[c]}); });   // countries with the same languages share one line
+    const shown = new Set(groups.flatMap(g => g.langs));
+    const langs = matches(t.toLowerCase()).filter(n => !shown.has(n));   // don't list a language twice
+    sugg.innerHTML = langs.map(chip).join('') + groups.map(g => '<li class="sh">Spoken in ' + esc(g.names.join(', ')) + ':</li>' + g.langs.map(chip).join('')).join(''); err.textContent = '';
+  });
   sugg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) onPick(b.dataset.n); });
   form.addEventListener('submit', e => { e.preventDefault(); const n = resolve(inp.value); if (n) onPick(n); else err.textContent = inp.value.trim() ? 'Pick a language from the list.' : 'Type a language first.'; });
 };

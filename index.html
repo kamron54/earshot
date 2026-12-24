@@ -2145,7 +2145,7 @@ const level = (g, a) => {
   return 1;
 };
 const LCOL = ['var(--bl)','var(--ye)','var(--or)','var(--rd)','var(--gr)'];
-const EMO = ['🟦','🟨','🟧','🟥','🟩'];
+const EMO = ['⚪','🟡','🟠','🟠','🟢'];   // share text: different family, same family, same branch, same sub-branch, correct
 const fbText = (g, a, lv) => {
   if (lv === 4) return 'Correct!';
   if (lv === 3) return 'Same sub-branch (' + nice(a.sb) + ')';
@@ -2890,7 +2890,7 @@ $('dShare').addEventListener('click', async () => {
 // ---------- Quick 5 ----------
 const Q5COL = {4:'var(--c4)', 2:'var(--c3)', 3:'var(--c3)', 1:'var(--c1)', 0:'var(--c0)'};   // text and borders
 const Q5FILL = {4:'#7FB24A', 2:'#F2A541', 3:'#F2A541', 1:'#E9CF7A', 0:'#E2DCC8'};   // circles and the round bar
-const Q5EMO = {4:'🟩', 3:'🟧', 2:'🟧', 1:'🟨', 0:'⬛'};
+const Q5EMO = {4:'🟢', 3:'🟠', 2:'🟠', 1:'🟡', 0:'⚪'};
 const pts = lv => lv === 4 ? 100 : lv >= 2 ? 50 : lv === 1 ? 20 : 0;
 const TCOL = {Easy:'#3D5A2A', Medium:'#80660F', Hard:'#A8620E', Hardest:'#A13D1F'};
 const qRounds = () => schedule(S.day)[S.day].q5;

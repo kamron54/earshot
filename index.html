@@ -2145,7 +2145,6 @@ const level = (g, a) => {
   return 1;
 };
 const LCOL = ['var(--bl)','var(--ye)','var(--or)','var(--rd)','var(--gr)'];
-const EMO = ['⚪','🟡','🟠','🟠','🟢'];   // share text: different family, same family, same branch, same sub-branch, correct
 const fbText = (g, a, lv) => {
   if (lv === 4) return 'Correct!';
   if (lv === 3) return 'Same sub-branch (' + nice(a.sb) + ')';
@@ -2883,14 +2882,14 @@ const report = (mode, rec, mine, el) => {
 };   // the link in shared results: change this once the domain is bought
 $('dShare').addEventListener('click', async () => {
   const g = S.daily, ans = L[SEVEN[schedule(S.day)[S.day].daily.code].name];
-  const t = 'Polyglot #' + (S.day + 1) + ' · solved in ' + g.guesses.length + '\n' + g.guesses.map(n => EMO[level(L[n], ans)]).join('') + '\n\n' + SITE + '\n#polyglot';   // text after the link keeps iMessage from splitting it into its own bubble
+  const n = g.guesses.length;
+  const t = 'Polyglot #' + (S.day + 1) + ' · solved in ' + n + (n === 1 ? ' guess' : ' guesses') + ' 🎯\n\n' + SITE + '\n#polyglot';   // text after the link keeps iMessage from splitting it into its own bubble
   try { await navigator.clipboard.writeText(t); $('dShareMsg').textContent = 'Copied!'; } catch (e) { $('dShareMsg').textContent = t.replace(/\n/g, ' '); }
 });
 
 // ---------- Quick 5 ----------
 const Q5COL = {4:'var(--c4)', 2:'var(--c3)', 3:'var(--c3)', 1:'var(--c1)', 0:'var(--c0)'};   // text and borders
 const Q5FILL = {4:'#7FB24A', 2:'#F2A541', 3:'#F2A541', 1:'#E9CF7A', 0:'#E2DCC8'};   // circles and the round bar
-const Q5EMO = {4:'🟢', 3:'🟠', 2:'🟠', 1:'🟡', 0:'⚪'};
 const pts = lv => lv === 4 ? 100 : lv >= 2 ? 50 : lv === 1 ? 20 : 0;
 const TCOL = {Easy:'#3D5A2A', Medium:'#80660F', Hard:'#A8620E', Hardest:'#A13D1F'};
 const qRounds = () => schedule(S.day)[S.day].q5;
@@ -2935,7 +2934,7 @@ wireInput($('qGuess'), $('qSugg'), $('qErr'), $('qForm'), name => { const q = S.
 $('qNext').addEventListener('click', () => { const q = S.q5; if (q.idx < 4) { q.idx++; } else q.done = true; save(); renderQ5(); });
 $('qShare').addEventListener('click', async () => {
   const q = S.q5, R = qRounds(); const lvs = q.guesses.map((n, i) => level(L[n], L[SEVEN[R[i].code].name]));
-  const t = 'Polyglot Quick 5 #' + (S.day + 1) + '\n' + lvs.map(l => Q5EMO[l]).join('') + ' ' + lvs.reduce((s, l) => s + pts(l), 0) + '/500\n\n' + SITE + '\n#polyglot';
+  const t = 'Polyglot Quick 5 #' + (S.day + 1) + ' · ' + lvs.reduce((s, l) => s + pts(l), 0) + '/500 🎯\n\n' + SITE + '\n#polyglot';
   try { await navigator.clipboard.writeText(t); $('qShareMsg').textContent = 'Copied!'; } catch (e) { $('qShareMsg').textContent = t.replace(/\n/g, ' '); }
 });
 
